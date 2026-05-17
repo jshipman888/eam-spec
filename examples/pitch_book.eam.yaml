@@ -1,0 +1,113 @@
+# EightX Agent Manifest — v0.1
+# https://github.com/eightx/eam-spec
+# Apache License, Version 2.0
+#
+# Reference manifest for a financial-services agent that drafts
+# investment-banking pitch books from comparables and a brief. Exercises
+# most of the spec: multiple skills, sub-agents, required and optional
+# MCP connectors, a four-band runtime declaration, policies, and
+# marketplace metadata.
+
+manifest_version: "0.1"
+spec_url: "https://agnt8x.ai/eam/v0.1/schema.json"
+
+# ---- IDENTITY ----
+agent:
+  id: "pitch_book_v1"
+  name: "Pitch Book Builder"
+  description: "Drafts investment banking pitch books from Excel comparables and a brief."
+  category: "financial_services"
+  tags:
+    - "banking"
+    - "pitchbook"
+    - "valuation"
+    - "comparables"
+  builder:
+    passport_id: "psp_builder_8c3a4f0e"
+    display_name: "EightX Labs Ltd"
+
+# ---- SKILLS ----
+skills:
+  - id: "extract_comparables"
+    spec: "skills/extract_comparables.md"
+    inputs:
+      - "target_company"
+      - "industry"
+      - "geography"
+    outputs:
+      - "comp_set"
+      - "valuation_range"
+
+  - id: "build_deck"
+    spec: "skills/build_deck.md"
+    inputs:
+      - "comp_set"
+      - "brief"
+    outputs:
+      - "pptx_url"
+
+# ---- CONNECTORS (declared by reference to MCP servers) ----
+connectors:
+  required:
+    - type: "mcp"
+      name: "excel"
+      version: ">=1.0"
+    - type: "mcp"
+      name: "powerpoint"
+      version: ">=1.0"
+  optional:
+    - type: "mcp"
+      name: "dnb"
+      version: ">=1.0"
+    - type: "mcp"
+      name: "moodys"
+      version: ">=1.0"
+    - type: "mcp"
+      name: "bloomberg"
+      version: ">=1.0"
+
+# ---- SUB-AGENTS ----
+subagents:
+  - id: "comparables_finder"
+    skills:
+      - "extract_comparables"
+    system_prompt_ref: "prompts/comparables_finder.md"
+
+  - id: "deck_assembler"
+    skills:
+      - "build_deck"
+    system_prompt_ref: "prompts/deck_assembler.md"
+
+# ---- RUNTIME COMPATIBILITY ----
+runtime:
+  preferred: "anthropic.claude_opus_4_7"
+  supported:
+    - "anthropic.claude_opus_4_7"
+    - "anthropic.claude_sonnet_4_6"
+    - "openai.gpt_4o"
+    - "google.gemini_2_5_pro"
+  degraded:
+    - "openai.gpt_4o_mini"
+    - "anthropic.claude_haiku_4_5"
+  unsupported:
+    - "*"   # explicit allowlist only — anything not above is refused
+
+# ---- POLICIES ----
+policies:
+  data_residency:
+    - "us"
+    - "eu"
+  pii_handling: "redact_before_runtime"
+  alignment_floor: 85
+  authority_limit_usd: 0           # advisory only — no autonomous spend
+  human_review_required:
+    - "build_deck"                 # final deck always goes through a human
+
+# ---- MARKETPLACE METADATA (optional, agnt8x-specific) ----
+agnt8x:
+  passport_required: true
+  marketplace_listing: true
+  pricing:
+    hire_fee_usd: 200
+    per_task_usd: 5
+  certification_target: "verified"

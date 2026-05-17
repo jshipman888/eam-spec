@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agnt8x.ai/eam/v0.1/schema.json",
+  "title": "EightX Agent Manifest (EAM) v0.1",
+  "description": "Schema for the EightX Agent Manifest specification, version 0.1. See https://github.com/eightx/eam-spec for the full specification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "agent", "skills", "runtime"],
+  "properties": {
+    "manifest_version": {
+      "description": "The version of the EAM specification this manifest conforms to.",
+      "const": "0.1"
+    },
+    "spec_url": {
+      "description": "URL of the published JSON Schema for the declared manifest version.",
+      "type": "string",
+      "format": "uri"
+    },
+    "agent": { "$ref": "#/$defs/agent" },
+    "skills": {
+      "description": "The skills implemented by this agent. Must contain at least one entry.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/skill" }
+    },
+    "connectors": { "$ref": "#/$defs/connectors" },
+    "subagents": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/subagent" }
+    },
+    "runtime": { "$ref": "#/$defs/runtime" },
+    "policies": { "$ref": "#/$defs/policies" },
+    "agnt8x": { "$ref": "#/$defs/agnt8x_metadata" }
+  },
+  "patternProperties": {
+    "^x-": {
+      "description": "Extension keys are permitted and ignored by validators."
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]{0,63}$",
+      "description": "A stable identifier. Lowercase alphanumeric and underscore, starting with alphanumeric, 1-64 characters."
+    },
+    "runtime_identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+      "description": "A runtime identifier of the form 'provider.model'."
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 50 },
+          "uniqueItems": true,
+          "maxItems": 32
+        },
+        "builder": { "$ref": "#/$defs/builder" },
+        "dependencies": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/dependency" }
+        },
+        "fine_tuned_on": { "$ref": "#/$defs/fine_tuned_on" }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "builder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name"],
+      "properties": {
+        "passport_id": {
+          "type": "string",
+          "pattern": "^psp_[A-Za-z0-9_]{4,64}$"
+        },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature", "provider"],
+      "properties": {
+        "feature": {
+          "type": "string",
+          "description": "Reserved values: computer_use, code_interpreter, video_understanding, image_generation, long_context_2m, assistants_threads, file_search_managed. Other values are extensions and SHOULD produce a warning, not an error.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["hard", "soft"],
+          "default": "hard"
+        },
+        "notes": { "type": "string", "maxLength": 2000 }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "fine_tuned_on": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "base_model", "model_id"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "base_model": { "type": "string", "minLength": 1 },
+        "model_id": { "type": "string", "minLength": 1 },
+        "migration_cost": { "type": "string", "maxLength": 500 }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "spec"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "spec": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path to a markdown file describing the skill."
+        },
+        "inputs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "connectors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/connector_ref" }
+        },
+        "optional": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/connector_ref" }
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "connector_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["mcp"],
+          "description": "v0.1 normatively defines 'mcp' only. Future versions may add 'a2a' and others."
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "version": {
+          "type": "string",
+          "description": "A semver range expression, e.g. '>=1.0'.",
+          "maxLength": 50
+        },
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "subagent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "skills"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "system_prompt_ref": { "type": "string", "minLength": 1 }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preferred", "supported"],
+      "properties": {
+        "preferred": { "$ref": "#/$defs/runtime_identifier" },
+        "supported": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/runtime_identifier" }
+        },
+        "degraded": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/runtime_identifier" }
+        },
+        "unsupported": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/runtime_identifier" },
+              { "type": "string", "const": "*" }
+            ]
+          }
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data_residency": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$",
+            "description": "ISO 3166-1 alpha-2 country code (lowercased)."
+          }
+        },
+        "pii_handling": {
+          "type": "string",
+          "enum": ["none", "redact_before_runtime", "refuse_on_detection"]
+        },
+        "alignment_floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "authority_limit_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "human_review_required": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "uniqueItems": true
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    },
+    "agnt8x_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "passport_required": { "type": "boolean" },
+        "marketplace_listing": { "type": "boolean" },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hire_fee_usd": { "type": "number", "minimum": 0 },
+            "per_task_usd": { "type": "number", "minimum": 0 }
+          },
+          "patternProperties": { "^x-": {} }
+        },
+        "certification_target": {
+          "type": "string",
+          "enum": ["bcg", "foundry", "verified", "certified", "audited"]
+        }
+      },
+      "patternProperties": { "^x-": {} }
+    }
+  }
+}

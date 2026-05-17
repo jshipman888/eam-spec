@@ -1,0 +1,57 @@
+name: Validate examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate examples against schema
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tools/package.json
+
+      - name: Install validator dependencies
+        working-directory: tools
+        run: npm install --no-audit --no-fund
+
+      - name: Validate reference examples
+        working-directory: tools
+        run: node validate.js ../examples/minimal.eam.yaml ../examples/pitch_book.eam.yaml ../examples/cassie.eam.yaml
+
+      - name: Validate any additional examples
+        working-directory: tools
+        run: |
+          shopt -s nullglob
+          extras=(../examples/*.eam.yaml)
+          # Filter out the three already validated above to keep output clean
+          # but still catch new examples added to the directory.
+          known="../examples/minimal.eam.yaml ../examples/pitch_book.eam.yaml ../examples/cassie.eam.yaml"
+          additional=()
+          for f in "${extras[@]}"; do
+            case " $known " in
+              *" $f "*) ;;
+              *) additional+=("$f") ;;
+            esac
+          done
+          if [ ${#additional[@]} -gt 0 ]; then
+            node validate.js "${additional[@]}"
+          else
+            echo "No additional examples to validate."
+          fi
+        shell: bash

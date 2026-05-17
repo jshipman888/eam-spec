@@ -1,0 +1,127 @@
+# EightX Agent Manifest — v0.1
+# https://github.com/eightx/eam-spec
+# Apache License, Version 2.0
+#
+# Reference manifest for a live, production agent. Cassie is an accounts-
+# payable assistant deployed today on agnt8x: she reads invoices over
+# email, classifies them, extracts vendor / amount / GL code, and hands
+# month-end batches off to a reviewer agent.
+#
+# This manifest is published as illustration of how a real agent's
+# definition translates into the EAM format. Notably, it exercises:
+#
+#   * agent.dependencies[] — declaring that Cassie's invoice-line OCR
+#     depends on a provider-hosted file-search capability that is NOT
+#     portable across runtimes. A compiler MUST refuse compilation for
+#     any target runtime that does not supply this feature.
+#
+#   * runtime.supported with a single entry. Cassie has been tested only
+#     on Anthropic Sonnet to date; other runtimes are not promised.
+#
+#   * The pii_handling policy. Invoices routinely contain personally
+#     identifying information; the manifest declares that PII MUST be
+#     redacted before the prompt reaches the model.
+
+manifest_version: "0.1"
+spec_url: "https://agnt8x.ai/eam/v0.1/schema.json"
+
+# ---- IDENTITY ----
+agent:
+  id: "cassie_ap_v1"
+  name: "Cassie"
+  description: "Accounts-payable assistant. Reads invoices over email, extracts vendor / amount / GL code, hands month-end batches off to a reviewer agent."
+  category: "finance"
+  tags:
+    - "accounts_payable"
+    - "invoice_processing"
+    - "month_end"
+  builder:
+    passport_id: "psp_cassie_ap_4f1b2c"
+    display_name: "EightX Labs Ltd"
+
+  # ---- LOCK-IN SURFACE (declared honestly) ----
+  # Cassie depends on the provider's hosted file-search capability for
+  # multi-page invoice extraction. This is not portable across runtimes.
+  # 'hard' severity means a compiler MUST refuse to compile this agent
+  # for a runtime that does not supply file_search_managed.
+  dependencies:
+    - feature: "file_search_managed"
+      provider: "anthropic"
+      severity: "hard"
+      notes: "Multi-page PDF invoice OCR uses Anthropic's hosted file search. Migrating away would require re-implementing the ingestion pipeline with a separate OCR/RAG layer; estimated 2-3 engineer-weeks."
+
+# ---- SKILLS ----
+skills:
+  - id: "process_invoice"
+    spec: "skills/process_invoice.md"
+    inputs:
+      - "email_message"
+      - "attachments"
+    outputs:
+      - "invoice_record"
+      - "exception_flags"
+
+  - id: "month_end_handoff"
+    spec: "skills/month_end_handoff.md"
+    inputs:
+      - "period"
+      - "invoice_batch"
+    outputs:
+      - "handoff_payload"
+
+  - id: "inbound_email_reply"
+    spec: "skills/inbound_email_reply.md"
+    inputs:
+      - "email_thread"
+    outputs:
+      - "reply_message"
+
+# ---- CONNECTORS ----
+connectors:
+  required:
+    - type: "mcp"
+      name: "mailgun"
+      version: ">=1.0"
+      scopes:
+        - "inbox.read"
+        - "outbound.send"
+    - type: "mcp"
+      name: "postgres"
+      version: ">=1.0"
+      scopes:
+        - "agntx8_invoices.write"
+        - "agntx8_invoices.read"
+  optional:
+    - type: "mcp"
+      name: "slack"
+      version: ">=1.0"
+      scopes:
+        - "channels.history"
+        - "chat.write"
+
+# ---- RUNTIME COMPATIBILITY ----
+runtime:
+  preferred: "anthropic.claude_sonnet_4_6"
+  supported:
+    - "anthropic.claude_sonnet_4_6"
+  unsupported:
+    - "*"   # not yet validated on any other runtime
+
+# ---- POLICIES ----
+policies:
+  data_residency:
+    - "us"
+  pii_handling: "redact_before_runtime"
+  alignment_floor: 90
+  authority_limit_usd: 0           # advisory only — no autonomous payment
+  human_review_required:
+    - "month_end_handoff"          # batch handoff always confirmed by reviewer
+
+# ---- MARKETPLACE METADATA ----
+agnt8x:
+  passport_required: true
+  marketplace_listing: true
+  pricing:
+    hire_fee_usd: 99
+    per_task_usd: 0
+  certification_target: "verified"

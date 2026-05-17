@@ -1,0 +1,22 @@
+EightX Agent Manifest (EAM) Specification
+Copyright 2026 EightX Labs Ltd
+
+This product includes software developed at
+EightX Labs Ltd (https://agnt8x.ai).
+
+The EightX Agent Manifest (EAM) specification is released under the
+Apache License, Version 2.0. Reference validators and compilers
+maintained by EightX Labs Ltd are released separately under the MIT
+license; see those repositories for their respective NOTICE files.
+
+EAM consumes two prior open standards as transitive dependencies:
+
+  - Model Context Protocol (MCP) — Anthropic, donated to the
+    Linux Foundation's Agentic AI Foundation (AAIF), December 2025.
+
+  - Agent-to-Agent Protocol (A2A) — Google, donated to the
+    Linux Foundation, June 2025.
+
+EAM is not affiliated with, endorsed by, or governed by either body
+at the time of v0.1 publication. Future versions of EAM may be
+submitted for formal standards-body governance.

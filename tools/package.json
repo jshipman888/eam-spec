@@ -1,0 +1,19 @@
+{
+  "name": "eam-spec-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Validation tooling for the EightX Agent Manifest specification. Not published.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "validate": "node validate.js ../examples/minimal.eam.yaml ../examples/pitch_book.eam.yaml ../examples/cassie.eam.yaml",
+    "validate:all": "node validate.js ../examples/*.eam.yaml"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "js-yaml": "^4.1.0"
+  }
+}

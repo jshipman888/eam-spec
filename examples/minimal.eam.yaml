@@ -1,0 +1,29 @@
+# EightX Agent Manifest — v0.1
+# https://github.com/eightx/eam-spec
+# Apache License, Version 2.0
+
+# This is the smallest valid EAM document. It declares an agent with a
+# single skill and one preferred runtime. Everything not present here
+# is optional.
+
+manifest_version: "0.1"
+spec_url: "https://agnt8x.ai/eam/v0.1/schema.json"
+
+agent:
+  id: "research_assistant_v1"
+  name: "Research Assistant"
+  description: "Drafts literature reviews from a topic brief."
+
+skills:
+  - id: "summarise_papers"
+    spec: "skills/summarise_papers.md"
+    inputs:
+      - "paper_urls"
+    outputs:
+      - "summary_md"
+
+runtime:
+  preferred: "anthropic.claude_sonnet_4_6"
+  supported:
+    - "anthropic.claude_sonnet_4_6"
+    - "openai.gpt_4o"

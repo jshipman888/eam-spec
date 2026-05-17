@@ -1,0 +1,24 @@
+# Dependency directories
+node_modules/
+
+# Lock files for the validator tools (we don't commit lockfiles for a tools/ install)
+tools/package-lock.json
+tools/yarn.lock
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Build / coverage output
+.cache/
+coverage/
+*.log
+
+# Local notes
+.local/
+scratch/
