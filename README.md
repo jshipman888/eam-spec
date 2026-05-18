@@ -192,7 +192,7 @@ No commitment from any standards body is implied at this time.
 
 ## Trademarks
 
-"EightX" and "agnt8x" are trademarks of EightX Labs Ltd. The names may
+"agnt8x" is a trademark pending of EightX Labs Ltd. The name may
 be used to refer to this specification and to compliant implementations,
 in accordance with the trademark policy in
 [NOTICE](NOTICE).
