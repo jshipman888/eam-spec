@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agnt8x.ai/eam/v0.1/schema.json",
   "title": "EightX Agent Manifest (EAM) v0.1",
-  "description": "Schema for the EightX Agent Manifest specification, version 0.1. See https://github.com/eightx/eam-spec for the full specification.",
+  "description": "Schema for the EightX Agent Manifest specification, version 0.1. See https://github.com/eightx-labs/eam-spec for the full specification.",
   "type": "object",
   "additionalProperties": false,
   "required": ["manifest_version", "agent", "skills", "runtime"],

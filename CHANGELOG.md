@@ -60,5 +60,5 @@ Nothing yet. Add entries below as PRs land.
   compile-to-OpenAI and compile-to-Gemini compilers return
   `501 Not Implemented` and are on the published roadmap.
 
-[Unreleased]: https://github.com/eightx/eam-spec/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/eightx/eam-spec/releases/tag/v0.1.0
+[Unreleased]: https://github.com/eightx-labs/eam-spec/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/eightx-labs/eam-spec/releases/tag/v0.1.0
